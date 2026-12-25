@@ -31,3 +31,7 @@ Import the [acceptance batch](examples/acceptance.json), run the calculation and
 Use JDK 21 and run `bash scripts/start.sh --build` or `scripts\start.cmd --build` on Windows. Set your own initial admin password, then visit http://127.0.0.1:19450. Local H2 persists across restarts. Use MySQL with a dedicated schema, HTTPS and independently managed secrets for production. Maximum 200 rows per batch. See [operations](docs/OPERATIONS.md) and [tests](docs/TESTING.md).
 
 Shanghai Rujing Zhihua Information Technology Co., Ltd. · [English website](https://www.zhuatech.cn/en.html). [Source-available license](LICENSE): personal non-commercial learning only. Commercial use requires written permission. [han@zhuatech.cn](mailto:han@zhuatech.cn) · [jack@zhuatech.cn](mailto:jack@zhuatech.cn) · [WhatsApp +86 17521234993](https://wa.me/8617521234993)
+
+## Inter-annotator agreement
+
+Open `/handover.html` and load the example to inspect the field contract. The self-contained browser utility accepts a UTF-8 JSON array (1 MiB, 500 rows), filters exceptions and exports CSV. No API, persistence or operational side effects. Use authorized, de-identified input. Test with `node --test test/handover.test.mjs`.
