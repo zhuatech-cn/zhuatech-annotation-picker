@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   compareBatches,
   selectRows,
+  evidence,
   reconcile,
   example,
   fields,
@@ -85,4 +86,25 @@ test("基线和新批次分别验证，不接收重复编号或空批次", () =>
     assert.throws(()=>compareBatches(invalid,example));
     assert.throws(()=>compareBatches(example,invalid));
   }
+});
+
+test("核查清单按选中编号导出，行列一致且输入只读", () => {
+  const prior = structuredClone(example);
+  const sampleId = example[1][fields[0]];
+  const details = evidence(example, [sampleId.toLowerCase()]);
+  assert.equal(details.items.length,1);
+  assert.equal(details.items[0].length, details.titles.length);
+  assert.ok(details.items[0].includes(sampleId));
+  assert.deepEqual(example,prior);
+  assert.deepEqual(evidence(example,[]).items,[]);
+  assert.deepEqual(evidence(example,["NO-MATCH-991"]).items,[]);
+  assert.throws(()=>evidence([{}],[]));
+});
+
+test("未仲裁的分歧禁止推定最终标签，仲裁后按两份标签独立标记",()=>{
+  const x=example[1];
+  const picked=evidence([x],[x[fields[0]]]);
+  assert.deepEqual(picked.items[0].slice(6),["待仲裁","",""]);
+  const settled=evidence([{...x,[fields[5]]:x[fields[3]]}],[x[fields[0]]]);
+  assert.deepEqual(settled.items[0].slice(6),[x[fields[3]],"保留","调整"]);
 });
