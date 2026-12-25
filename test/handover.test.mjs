@@ -8,6 +8,7 @@ import {
   reconcile,
   example,
   fields,
+  trialCorrection,
   normal,
   csv,
 } from "../frontend/handover.mjs";
@@ -108,3 +109,27 @@ test("未仲裁的分歧禁止推定最终标签，仲裁后按两份标签独�
   const settled=evidence([{...x,[fields[5]]:x[fields[3]]}],[x[fields[0]]]);
   assert.deepEqual(settled.items[0].slice(6),[x[fields[3]],"保留","调整"]);
 });
+
+test("修订前后独立且按本项目规则重算",()=>{
+  const original=structuredClone(example)
+  const name=fields[4]
+  const id=original[0][fields[0]]
+  const patch={[name]:"其他"}
+  const check=trialCorrection(original,id,patch)
+  assert.equal(check.prior,reconcile(original).risk)
+  assert.equal(check.current,reconcile(check.updated).risk)
+  assert.deepEqual(original,example)
+  assert.ok(check.changed.some(row=>row[0]===name))
+  assert.ok(check.impacts.some(row=>row[0]===id))
+  assert.equal(check.updated.length,example.length)
+  assert.equal(String(check.updated[0][name]),"其他")
+  assert.deepEqual(check.updated.slice(1),example.slice(1))
+  assert.deepEqual(compareBatches(original,check.updated).risk,check.current)
+})
+
+test("不允许变更编号、空修订、修改未知记录或使用额外字段",()=>{
+  const key=example[0][fields[0]]
+  for(const change of [{},{[fields[0]]:'X'},{unknown:'x'},{[fields[1]]:String(example[0][fields[1]])}])
+    assert.throws(()=>trialCorrection(example,key,change))
+  assert.throws(()=>trialCorrection(example,'X-999-ZZ',{}))
+})
